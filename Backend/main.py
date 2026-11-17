@@ -1,16 +1,22 @@
-# This is a sample Python script.
+from fastapi import FastAPI
+from routers import (books_router, loans_router)
+from database import engine
+import models
+# Erstellt alle Tabellen in der Datenbank beim Start (falls nicht existent)
+models.Base.metadata.create_all(bind=engine)
+# Haupt-API-Instanz erzeugen
+app = FastAPI(
+ title="Meine Class-Based FastAPI",
+ description="Ein Projekt mit modularen CBVs, SQLite und Vererbung.",
+ version="1.0.0"
+)
 
-# Press Umschalt+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+# Ausgelagerte Router mit der Hauptanwendung verknüpfen
+app.include_router(books_router.router)
+app.include_router(loans_router.router)
 
+@app.get("/")
+def root():
+ return {"message": "Willkommen bei der API! Besuche /docs für die SwaggerUI."}
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Strg+F8 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+# uvicorn main:app --reload
