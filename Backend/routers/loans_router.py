@@ -4,14 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi_restful.cbv import cbv
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-# Eigene Module importieren
 from database import get_db
 import models
 from models import LoanStatus
 from routers.base import BaseAPI
 
 from typing import Optional
-from enum import Enum
 
 
 router = APIRouter(prefix="/loans", tags=["Loans"])

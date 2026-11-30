@@ -2,27 +2,43 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends
 from fastapi_restful.cbv import cbv
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints, Field
 from sqlalchemy.orm import Session
-# Eigene Module importieren
 from database import get_db
 import models
-from models import LoanStatus
 from routers.base import BaseAPI
 
-from typing import Optional
-from enum import Enum
+
+# KI: Claude
+from typing import Annotated
 
 
 router = APIRouter(prefix="/books", tags=["Books"])
 
+
+# KI: Claude, Prompt: Wie kann ich ein Regex für das validieren der isbn erstellen?
+ISBNString = (
+    Annotated)[str,
+    StringConstraints(
+        pattern=r"^97[89]-[0-9]{1,7}-[0-9]{1,7}-[0-9]{1,7}-[0-9]$",
+        min_length=13,
+        max_length=17),
+    Field(
+        description = "Die isbn müss mindestens 5 Bindestriche enthalten und eine"
+                      "Länge von mindestens 13 Zeichen bis maximal 17 Zeichen haben"
+
+    )
+]
+
+
 class BookCreate(BaseModel):
-    isbn : str
+    isbn : ISBNString
     title : str
     author : str
     publisher : str
     publishedYear : datetime
     isAvailable : bool
+    tags: list = []
 
 
 class BookResponse(BookCreate):
